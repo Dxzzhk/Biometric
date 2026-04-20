@@ -1,0 +1,212 @@
+package textileoperations_1;
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class TextileOperations_1 {
+
+    static final String DB_URL = "jdbc:mysql://localhost:3306/biometric_system";
+    static final String USER = "root";
+    static final String PASS = "dbms";
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS)) {
+
+            while (true) {
+
+                System.out.println("\n==============================");
+                System.out.println(" BIOMETRIC MANAGEMENT SYSTEM ");
+                System.out.println("==============================");
+                System.out.println("1. View Users");
+                System.out.println("2. View Biometric Data");
+                System.out.println("3. View Attendance");
+                System.out.println("4. Add User");
+                System.out.println("5. Update User Phone");
+                System.out.println("6. Delete User");
+                System.out.println("7. Exit");
+                System.out.print("Enter choice: ");
+
+                int choice = sc.nextInt();
+                sc.nextLine(); // 🔥 FIX INPUT BUG
+
+                switch (choice) {
+
+                    case 1 -> viewUsers(conn);
+
+                    case 2 -> viewBiometric(conn);
+
+                    case 3 -> viewAttendance(conn);
+
+                    case 4 -> addUser(conn, sc);
+
+                    case 5 -> updateUser(conn, sc);
+
+                    case 6 -> deleteUser(conn, sc);
+
+                    case 7 -> {
+                        System.out.println("Exiting system...");
+                        return;
+                    }
+
+                    default -> System.out.println("Invalid choice!");
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // ================= USERS =================
+    static void viewUsers(Connection conn) throws SQLException {
+
+        String sql = "SELECT * FROM users";
+
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            System.out.println("\n------ USERS LIST ------");
+
+            while (rs.next()) {
+                System.out.println(
+                        "ID: " + rs.getInt("user_id") +
+                        " | Name: " + rs.getString("name") +
+                        " | Dept: " + rs.getString("department") +
+                        " | Email: " + rs.getString("email") +
+                        " | Phone: " + rs.getString("phone")
+                );
+            }
+        }
+    }
+
+    // ================= BIOMETRIC =================
+    static void viewBiometric(Connection conn) throws SQLException {
+
+        String sql = "SELECT * FROM biometric_data";
+
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            System.out.println("\n------ BIOMETRIC DATA ------");
+
+            while (rs.next()) {
+                System.out.println(
+                        "BioID: " + rs.getInt("bio_id") +
+                        " | UserID: " + rs.getInt("user_id") +
+                        " | Fingerprint: " + rs.getString("fingerprint_data") +
+                        " | FaceID: " + rs.getString("face_id")
+                );
+            }
+        }
+    }
+
+    // ================= ATTENDANCE =================
+    static void viewAttendance(Connection conn) throws SQLException {
+
+        String sql = "SELECT * FROM attendance";
+
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            System.out.println("\n------ ATTENDANCE ------");
+
+            while (rs.next()) {
+                System.out.println(
+                        "ID: " + rs.getInt("attendance_id") +
+                        " | UserID: " + rs.getInt("user_id") +
+                        " | Date: " + rs.getDate("date") +
+                        " | In: " + rs.getTime("check_in") +
+                        " | Out: " + rs.getTime("check_out") +
+                        " | Status: " + rs.getString("status")
+                );
+            }
+        }
+    }
+
+    // ================= ADD USER =================
+    static void addUser(Connection conn, Scanner sc) throws SQLException {
+
+        System.out.println("\n--- ADD USER ---");
+
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Department: ");
+        String dept = sc.nextLine();
+
+        System.out.print("Enter Email: ");
+        String email = sc.nextLine();
+
+        System.out.print("Enter Phone: ");
+        String phone = sc.nextLine();
+
+        String sql = "INSERT INTO users(name, department, email, phone) VALUES (?, ?, ?, ?)";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, name);
+            ps.setString(2, dept);
+            ps.setString(3, email);
+            ps.setString(4, phone);
+
+            ps.executeUpdate();
+
+            System.out.println("User added successfully!");
+        }
+    }
+
+    // ================= UPDATE USER =================
+    static void updateUser(Connection conn, Scanner sc) throws SQLException {
+
+        System.out.println("\n--- UPDATE USER PHONE ---");
+
+        System.out.print("Enter User ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter New Phone: ");
+        String phone = sc.nextLine();
+
+        String sql = "UPDATE users SET phone=? WHERE user_id=?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, phone);
+            ps.setInt(2, id);
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0)
+                System.out.println("User updated successfully!");
+            else
+                System.out.println("User not found!");
+        }
+    }
+
+    // ================= DELETE USER =================
+    static void deleteUser(Connection conn, Scanner sc) throws SQLException {
+
+        System.out.println("\n--- DELETE USER ---");
+
+        System.out.print("Enter User ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        String sql = "DELETE FROM users WHERE user_id=?";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0)
+                System.out.println("User deleted successfully!");
+            else
+                System.out.println("User not found!");
+        }
+    }
+}  
